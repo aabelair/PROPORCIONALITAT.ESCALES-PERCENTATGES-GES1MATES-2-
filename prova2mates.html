@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GES 1 - Test proporcionalitat</title>
+<style>
+  :root{
+    --bg:#0b1020;
+    --card:#121a33;
+    --card2:#0f1630;
+    --text:#eaf0ff;
+    --muted:#a9b6e6;
+    --accent:#6ee7ff;
+    --danger:#ff6b6b;
+    --ok:#4ade80;
+    --border:rgba(255,255,255,.10);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:Arial, Helvetica, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    padding:22px;
+  }
+  .wrap{max-width:980px;margin:0 auto;}
+  .top{
+    background:rgba(18,26,51,.85);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:16px 18px;
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+  .top h1{margin:0;font-size:18px}
+  .sub{margin-top:6px;color:var(--muted);font-size:13px;line-height:1.4}
+  .pill{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 10px;
+    border-radius:999px;
+    border:1px solid var(--border);
+    background:rgba(15,22,48,.85);
+    font-size:12px;
+    font-weight:700;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:1.1fr .9fr;
+    gap:16px;
+    margin-top:16px;
+  }
+  @media (max-width:900px){ .grid{grid-template-columns:1fr;} }
+  .card{
+    background:rgba(18,26,51,.85);
+    border:1px solid var(--border);
+    border-radius:14px;
+    overflow:hidden;
+  }
+  .hd{
+    padding:14px 16px;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .bd{padding:16px}
+  label{display:block;margin:10px 0 6px;font-weight:700;font-size:13px}
+  input{
+    width:100%;
+    padding:12px;
+    border-radius:10px;
+    border:1px solid var(--border);
+    background:rgba(15,22,48,.85);
+    color:var(--text);
+    outline:none;
+  }
+  input::placeholder{color:rgba(169,182,230,.65)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:520px){ .row{grid-template-columns:1fr;} }
+
+  button{
+    appearance:none;
+    border:1px solid var(--border);
+    background:rgba(15,22,48,.90);
+    color:var(--text);
+    padding:12px 14px;
+    border-radius:12px;
+    cursor:pointer;
+    font-weight:800;
+    letter-spacing:.2px;
+  }
+  button.primary{border-color:rgba(110,231,255,.35)}
+  button.danger{border-color:rgba(255,107,107,.35)}
+  button[disabled]{opacity:.55;cursor:not-allowed}
+
+  .note{
+    background:rgba(15,22,48,.70);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:12px;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.45;
+  }
+  .msg{
+    margin-top:12px;
+    border:1px solid var(--border);
+    background:rgba(15,22,48,.70);
+    border-radius:12px;
+    padding:12px;
+    font-size:13px;
+  }
+  .msg.bad{border-color:rgba(255,107,107,.45)}
+  .msg.ok{border-color:rgba(74,222,128,.45)}
+  .hidden{display:none !important}
+
+  .qbox{
+    background:rgba(15,22,48,.70);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px;
+  }
+  .qtitle{margin:0 0 10px;font-size:14px;line-height:1.35}
+  .muted{color:var(--muted)}
+  .opt{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    padding:10px;
+    border-radius:12px;
+    border:1px solid var(--border);
+    background:rgba(18,26,51,.45);
+    margin-top:8px;
+    cursor:pointer;
+  }
+  .opt input{width:auto;margin-top:2px}
+  .footerbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:12px;
+  }
+  .small{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div>
+      <h1>GES 1 - Repas competencial: proporcionalitat, regla de tres, percentatges i escales</h1>
+      <div class="sub">
+        30 preguntes (nivell mig-alt). Temps maxim 45 minuts.
+        Penalitzacio: -0.25 per resposta incorrecta.
+        Cal respondre totes les preguntes.
+      </div>
+    </div>
+    <div class="pill" id="statusPill">Portada</div>
+  </div>
+
+  <div class="grid">
+    <div class="card" id="coverCard">
+      <div class="hd">
+        <div><strong>Portada</strong></div>
+        <div class="pill">Temps: <span id="timerCover">45:00</span></div>
+      </div>
+      <div class="bd">
+        <div class="row">
+          <div>
+            <label for="studentName">Nom i cognoms</label>
+            <input id="studentName" type="text" placeholder="Ex.: Amina El Idrissi" autocomplete="name">
+          </div>
+          <div>
+            <label for="studentEmail">Correu (@cfasinguerlin.com)</label>
+            <input id="studentEmail" type="email" placeholder="nom.cognom@cfasinguerlin.com" autocomplete="email">
+          </div>
+        </div>
+
+        <div class="note" style="margin-top:12px">
+          <div><strong>Normes</strong></div>
+          <ul style="margin:8px 0 0 18px;padding:0">
+            <li>Un sol intent per correu (en aquest dispositiu/navegador).</li>
+            <li>Temporitzador de 45 minuts en començar.</li>
+            <li>Cal respondre totes les preguntes abans de finalitzar.</li>
+            <li>Al final es prepara un correu a antoni@cfasinguerlin.com amb el resultat.</li>
+          </ul>
+        </div>
+
+        <div class="footerbar">
+          <button class="primary" id="startBtn">Comencar el test</button>
+          <div class="small">Consell: vigila unitats, inverses i percentatges.</div>
+        </div>
+
+        <div id="coverMsg" class="msg hidden"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd">
+        <div><strong>Ajuda rapida</strong></div>
+        <div class="pill"><span id="progressA">0</span>/30</div>
+      </div>
+      <div class="bd">
+        <div class="note">
+          <div><strong>Nota (1 a 10)</strong></div>
+          <div style="margin-top:6px">Nota = 10 - 0.25 * (errors). Minim 1.</div>
+          <div style="margin-top:8px">Directa: si una magnitud puja, l'altra puja.</div>
+          <div>Inversa: si una magnitud puja, l'altra baixa.</div>
+          <div>Escala 1:n: 1 unitat al mapa son n a la realitat.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="quizCard" style="margin-top:16px">
+    <div class="hd">
+      <div>
+        <strong>Test</strong>
+        <div class="small" id="studentLine"></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <div class="pill">Temps: <span id="timer">45:00</span></div>
+        <div class="pill">Respostes: <span id="progressB">0</span>/30</div>
+        <button class="danger" id="finishBtn">Finalitzar</button>
+      </div>
+    </div>
+    <div class="bd">
+      <div id="questionHost"></div>
+      <div id="quizMsg" class="msg hidden"></div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="resultCard" style="margin-top:16px">
+    <div class="hd">
+      <div><strong>Resultat</strong></div>
+      <div class="pill">Nota: <span id="finalScore">-</span>/10</div>
+    </div>
+    <div class="bd">
+      <div id="resultSummary" class="note"></div>
+      <div class="footerbar" style="margin-top:12px">
+        <button class="primary" id="sendEmailBtn">Enviar resultat per correu</button>
+        <button id="copyBtn">Copiar text</button>
+      </div>
+      <div class="small" style="margin-top:10px">
+        Si no s'obre el correu, copia el text i envia'l manualment a antoni@cfasinguerlin.com
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* -------------------------
+   Preguntes (30)
+-------------------------- */
+const QUESTIONS_BASE = [
+  {t:"Regla de tres directa", q:"En un supermercat, 3 kg d'arros costen 8.10 EUR. Quant costen 5 kg?", o:["12.15 EUR","13.50 EUR","10.80 EUR","15.20 EUR"], c:0},
+  {t:"Regla de tres directa", q:"Una impressora fa 180 pagines en 6 minuts. Quantes en fara en 15 minuts?", o:["375","420","450","300"], c:0},
+  {t:"Regla de tres directa", q:"Una recepta necessita 250 g de farina per 8 creps. Quanta farina per 20 creps?", o:["625 g","500 g","700 g","525 g"], c:0},
+  {t:"Regla de tres directa", q:"Per imprimir 12 cartells es gasten 18 fulls. Quants fulls per 30 cartells?", o:["45","36","48","40"], c:0},
+  {t:"Regla de tres directa", q:"Un cotxe consumeix 6.4 L cada 100 km. Quants litres en 275 km?", o:["17.6 L","16.4 L","18.2 L","19.0 L"], c:0},
+
+  {t:"Regla de tres inversa", q:"6 persones netegen una aula en 45 minuts. Si hi treballen 10 persones, quant trigaran?", o:["27 min","30 min","25 min","22.5 min"], c:0},
+  {t:"Regla de tres inversa", q:"Una tasca es completa en 12 dies amb 8 treballadors. Quants dies amb 6 treballadors?", o:["16 dies","14 dies","18 dies","10 dies"], c:0},
+  {t:"Regla de tres inversa", q:"Un cotxe fa una distancia en 2 h a 90 km/h. A quina velocitat per fer-la en 1 h 30 min?", o:["120 km/h","110 km/h","105 km/h","135 km/h"], c:0},
+  {t:"Regla de tres inversa", q:"Per repartir 240 fulls, 4 alumnes triguen 30 minuts. Quants minuts trigaran 6 alumnes?", o:["20 min","24 min","15 min","18 min"], c:0},
+  {t:"Regla de tres inversa", q:"Un servidor descarrega un arxiu en 9 minuts a 12 MB/s. Si baixa a 9 MB/s, quant triga?", o:["12 min","10 min","11 min","14 min"], c:0},
+
+  {t:"Percentatges", q:"Un mobil costa 320 EUR. Descompte del 15%. Quin es el preu final?", o:["272 EUR","276 EUR","288 EUR","260 EUR"], c:0},
+  {t:"Percentatges", q:"Una jaqueta val 84 EUR. Descompte 20% i despres recarrec 5% sobre el preu rebaixat. Preu final?", o:["70.56 EUR","67.20 EUR","72.24 EUR","73.92 EUR"], c:0},
+  {t:"Percentatges", q:"Factura de 145 EUR sense IVA. IVA del 21%. Total?", o:["175.45 EUR","170.45 EUR","176.50 EUR","174.00 EUR"], c:0},
+  {t:"Percentatges", q:"En un grup de 40 alumnes, el 35% son nouvinguts. Quants nouvinguts hi ha?", o:["14","12","16","10"], c:0},
+  {t:"Percentatges", q:"Un producte passa de 50 EUR a 62.50 EUR. Quin percentatge d'augment es?", o:["25%","20%","15%","30%"], c:0},
+
+  {t:"Rebaixes i recarrecs", q:"Unes sabatilles valen 96 EUR. Quina rebaixa percentual cal perque quedin a 72 EUR?", o:["25%","20%","30%","15%"], c:0},
+  {t:"Rebaixes i recarrecs", q:"Compte de restaurant: 38 EUR. Propina 10% i despres recarrec 2% (sobre total amb propina). Quant pagues?", o:["42.64 EUR","41.84 EUR","42.28 EUR","40.64 EUR"], c:0},
+  {t:"Rebaixes i recarrecs", q:"Ordinador de 1200 EUR. Recarrec del 8% per financament. Preu final?", o:["1296 EUR","1284 EUR","1308 EUR","1320 EUR"], c:0},
+  {t:"Rebaixes i recarrecs", q:"Rebaixa 30% i despres cupo de 10 EUR. Abric de 95 EUR. Preu final?", o:["56.50 EUR","66.50 EUR","54.50 EUR","59.50 EUR"], c:0},
+  {t:"Rebaixes i recarrecs", q:"Un llibre passa de 18 EUR a 15.30 EUR. Quin percentatge de descompte es?", o:["15%","12%","10%","18%"], c:0},
+
+  {t:"Calcul de la base", q:"Despres d'un descompte del 20%, pagues 52 EUR. Quin era el preu inicial?", o:["65 EUR","62.50 EUR","60 EUR","70 EUR"], c:0},
+  {t:"Calcul de la base", q:"Preu final amb IVA 21%: 96.80 EUR. Quin es el preu abans d'IVA?", o:["80.00 EUR","79.50 EUR","82.00 EUR","78.00 EUR"], c:0},
+  {t:"Calcul de la base", q:"Si 18 EUR representen el 12% d'una quantitat, quina es la quantitat total?", o:["150 EUR","160 EUR","120 EUR","180 EUR"], c:0},
+  {t:"Calcul de la base", q:"En una enquesta, 63 persones son el 35% del total. Quantes persones en total?", o:["180","175","200","165"], c:0},
+  {t:"Calcul de la base", q:"Un salari ha augmentat un 6% i ara es de 1590 EUR. Quin era abans (aprox.)?", o:["1500 EUR","1520 EUR","1485 EUR","1470 EUR"], c:0},
+
+  {t:"Escales", q:"Plànol escala 1:200. Una paret fa 7.5 cm al paper. Longitud real?", o:["15 m","1.5 m","150 m","12.5 m"], c:0},
+  {t:"Escales", q:"Mapa escala 1:50000. Dues ciutats separades 6.2 cm. Distancia real?", o:["3.1 km","31 km","2.6 km","6.2 km"], c:0},
+  {t:"Escales", q:"Carrer de 480 m reals. Plànol escala 1:2000. Quants cm al plànol?", o:["24 cm","2.4 cm","240 cm","12 cm"], c:0},
+  {t:"Escales", q:"Maqueta escala 1:25. Un cotxe fa 18 cm. Longitud real?", o:["4.5 m","45 cm","3.6 m","5.0 m"], c:0},
+  {t:"Escales", q:"Mapa escala 1:250000. Quants cm representen 18 km reals?", o:["7.2 cm","72 cm","0.72 cm","4.5 cm"], c:0}
+];
+
+/* -------------------------
+   Estat i helpers
+-------------------------- */
+const DURATION_SECONDS = 45 * 60;
+
+let questions = [];
+let currentIndex = 0;
+let answers = new Array(30).fill(null);
+let startedAt = null;
+let timerId = null;
+
+const el = {
+  statusPill: document.getElementById("statusPill"),
+  coverCard: document.getElementById("coverCard"),
+  quizCard: document.getElementById("quizCard"),
+  resultCard: document.getElementById("resultCard"),
+  studentName: document.getElementById("studentName"),
+  studentEmail: document.getElementById("studentEmail"),
+  startBtn: document.getElementById("startBtn"),
+  finishBtn: document.getElementById("finishBtn"),
+  timerCover: document.getElementById("timerCover"),
+  timer: document.getElementById("timer"),
+  progressA: document.getElementById("progressA"),
+  progressB: document.getElementById("progressB"),
+  studentLine: document.getElementById("studentLine"),
+  coverMsg: document.getElementById("coverMsg"),
+  quizMsg: document.getElementById("quizMsg"),
+  questionHost: document.getElementById("questionHost"),
+  finalScore: document.getElementById("finalScore"),
+  resultSummary: document.getElementById("resultSummary"),
+  sendEmailBtn: document.getElementById("sendEmailBtn"),
+  copyBtn: document.getElementById("copyBtn")
+};
+
+function showMsg(target, text, kind){
+  target.classList.remove("hidden","ok","bad");
+  target.classList.add(kind === "ok" ? "ok" : "bad");
+  target.textContent = text;
+}
+function hideMsg(target){ target.classList.add("hidden"); }
+
+function fmtTime(sec){
+  const m = Math.floor(sec/60);
+  const s = sec % 60;
+  return String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
+}
+
+function normEmail(v){ return (v || "").trim().toLowerCase(); }
+function isValidCfaEmail(v){
+  const e = normEmail(v);
+  return /^[^\s@]+@cfasinguerlin\.com$/.test(e);
+}
+
+function submissionKey(email){
+  return "ges1_prop_v1_submitted_" + normEmail(email);
+}
+function hasSubmitted(email){
+  try{ return localStorage.getItem(submissionKey(email)) === "1"; }
+  catch(_){ return false; }
+}
+function markSubmitted(email){
+  try{
+    localStorage.setItem(submissionKey(email),"1");
+    localStorage.setItem(submissionKey(email)+"_when", new Date().toISOString());
+  }catch(_){}
+}
+
+function answeredCount(){
+  let n = 0;
+  for(let i=0;i<answers.length;i++) if(answers[i] !== null) n++;
+  return n;
+}
+function updateProgress(){
+  const n = answeredCount();
+  el.progressA.textContent = String(n);
+  el.progressB.textContent = String(n);
+}
+
+function mulberry32(seed){
+  let t = seed >>> 0;
+  return function(){
+    t += 0x6D2B79F5;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hashStringToSeed(str){
+  let h = 2166136261;
+  for(let i=0;i<str.length;i++){
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+function shuffleWithSeed(arr, seed){
+  const rnd = mulberry32(seed);
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(rnd() * (i+1));
+    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+/* -------------------------
+   Render 1 pregunta/pantalla
+-------------------------- */
+function renderQuestion(){
+  el.questionHost.innerHTML = "";
+
+  const item = questions[currentIndex];
+  const box = document.createElement("div");
+  box.className = "qbox";
+
+  const title = document.createElement("p");
+  title.className = "qtitle";
+  title.innerHTML = (currentIndex+1) + ". <span class='muted'>[" + item.t + "]</span> " + item.q;
+  box.appendChild(title);
+
+  const opts = document.createElement("div");
+  for(let i=0;i<4;i++){
+    const opt = document.createElement("label");
+    opt.className = "opt";
+    opt.innerHTML =
+      "<input type='radio' name='ans' value='"+i+"'>" +
+      "<div>" + String.fromCharCode(65+i) + ". " + item.o[i] + "</div>";
+    opts.appendChild(opt);
+  }
+  box.appendChild(opts);
+
+  const fb = document.createElement("div");
+  fb.className = "footerbar";
+
+  const left = document.createElement("div");
+  left.style.display = "flex";
+  left.style.gap = "10px";
+  left.style.flexWrap = "wrap";
+
+  const prevBtn = document.createElement("button");
+  prevBtn.textContent = "Anterior";
+  prevBtn.disabled = (currentIndex === 0);
+
+  const nextBtn = document.createElement("button");
+  nextBtn.className = "primary";
+  nextBtn.textContent = (currentIndex === questions.length - 1) ? "Ultima pregunta" : "Seguent";
+
+  left.appendChild(prevBtn);
+  left.appendChild(nextBtn);
+
+  const right = document.createElement("div");
+  right.className = "small";
+  right.textContent = "Pregunta " + (currentIndex+1) + " de " + questions.length;
+
+  fb.appendChild(left);
+  fb.appendChild(right);
+
+  box.appendChild(fb);
+  el.questionHost.appendChild(box);
+
+  // Restaura seleccio
+  if(answers[currentIndex] !== null){
+    const r = el.questionHost.querySelector("input[value='"+answers[currentIndex]+"']");
+    if(r) r.checked = true;
+  }
+
+  // Listeners
+  el.questionHost.querySelectorAll("input[name='ans']").forEach(r => {
+    r.addEventListener("change", (e) => {
+      answers[currentIndex] = Number(e.target.value);
+      updateProgress();
+      hideMsg(el.quizMsg);
+    });
+  });
+
+  prevBtn.addEventListener("click", () => {
+    if(currentIndex > 0){
+      currentIndex--;
+      renderQuestion();
+    }
+  });
+
+  nextBtn.addEventListener("click", () => {
+    if(answers[currentIndex] === null){
+      showMsg(el.quizMsg, "Has de seleccionar una opcio abans de continuar.", "bad");
+      return;
+    }
+    if(currentIndex < questions.length - 1){
+      currentIndex++;
+      renderQuestion();
+    } else {
+      showMsg(el.quizMsg, "Ja ets a l'ultima pregunta. Quan ho tinguis tot respost, prem Finalitzar.", "ok");
+      el.finishBtn.scrollIntoView({behavior:"smooth", block:"center"});
+    }
+  });
+
+  updateProgress();
+}
+
+/* -------------------------
+   Temporitzador
+-------------------------- */
+function startTimer(){
+  startedAt = Date.now();
+  function tick(){
+    const elapsed = Math.floor((Date.now() - startedAt)/1000);
+    const remaining = Math.max(0, DURATION_SECONDS - elapsed);
+    el.timer.textContent = fmtTime(remaining);
+    el.timerCover.textContent = fmtTime(remaining);
+
+    if(remaining === 0){
+      clearInterval(timerId);
+      timerId = null;
+      if(answeredCount() < questions.length){
+        finalize(true, "Temps esgotat i test incomplet.");
+      }else{
+        finalize(false, "Temps esgotat.");
+      }
+    }
+  }
+  tick();
+  timerId = setInterval(tick, 250);
+}
+
+/* -------------------------
+   Puntuacio i final
+-------------------------- */
+function computeScore(){
+  let wrong = 0;
+  let correct = 0;
+  for(let i=0;i<questions.length;i++){
+    if(answers[i] === questions[i].c) correct++;
+    else wrong++;
+  }
+  let score = 10 - 0.25 * wrong;
+  if(score < 1) score = 1;
+  score = Math.round(score * 100) / 100;
+  return {score:score, correct:correct, wrong:wrong};
+}
+
+function buildEmailBody(info){
+  const lines = [];
+  lines.push("Resultat del test (GES 1 - proporcionalitat i percentatges)");
+  lines.push("");
+  lines.push("Nom: " + info.name);
+  lines.push("Correu: " + info.email);
+  lines.push("Data/hora: " + info.when);
+  lines.push("Temps emprat: ~" + info.elapsedMin + " min");
+  lines.push("");
+  if(info.invalid){
+    lines.push("ESTAT: TEST INVALIDAT");
+    lines.push("Motiu: " + info.reason);
+    lines.push("Nota: 1/10");
+  }else{
+    lines.push("Correctes: " + info.stats.correct + "/" + questions.length);
+    lines.push("Errors: " + info.stats.wrong + " (-" + (0.25 * info.stats.wrong).toFixed(2) + " punts)");
+    lines.push("Nota final: " + info.stats.score + "/10");
+  }
+  lines.push("");
+  lines.push("---");
+  lines.push("Missatge generat automaticament per l'app HTML del test.");
+  return lines.join("\n");
+}
+
+function finalize(invalid, reason){
+  hideMsg(el.quizMsg);
+
+  if(timerId){ clearInterval(timerId); timerId = null; }
+
+  const name = el.studentName.value.trim();
+  const email = normEmail(el.studentEmail.value);
+
+  const elapsedSeconds = Math.max(0, Math.floor((Date.now() - startedAt)/1000));
+  const elapsedMin = Math.round(elapsedSeconds/60);
+  const when = new Date().toLocaleString("ca-ES");
+
+  const stats = invalid ? {score:1, correct:0, wrong:questions.length} : computeScore();
+
+  // Marca intent
+  markSubmitted(email);
+
+  // Pantalles
+  el.statusPill.textContent = "Finalitzat";
+  el.quizCard.classList.add("hidden");
+  el.resultCard.classList.remove("hidden");
+  el.finalScore.textContent = String(stats.score);
+
+  // Resum
+  const parts = [];
+  parts.push("<div><strong>Nom:</strong> " + escapeHtml(name) + "</div>");
+  parts.push("<div><strong>Correu:</strong> " + escapeHtml(email) + "</div>");
+  parts.push("<div><strong>Data/hora:</strong> " + escapeHtml(when) + "</div>");
+  parts.push("<div><strong>Temps emprat:</strong> ~" + elapsedMin + " min</div>");
+
+  if(invalid){
+    parts.push("<div style='margin-top:10px;color:var(--danger)'><strong>TEST INVALIDAT</strong>: " + escapeHtml(reason) + "</div>");
+    parts.push("<div style='margin-top:6px'>Nota assignada: <strong>1/10</strong></div>");
+  }else{
+    parts.push("<div style='margin-top:10px'><strong>Correctes:</strong> " + stats.correct + " / " + questions.length + "</div>");
+    parts.push("<div><strong>Errors:</strong> " + stats.wrong + " (penalitzacio total: " + (0.25*stats.wrong).toFixed(2) + ")</div>");
+    parts.push("<div style='margin-top:6px'>Nota final: <strong>" + stats.score + "/10</strong></div>");
+  }
+
+  el.resultSummary.innerHTML = parts.join("");
+
+  // Correu
+  const subject = "Resultat test proporcionalitat GES1 - " + name;
+  const body = buildEmailBody({name:name, email:email, when:when, elapsedMin:elapsedMin, invalid:invalid, reason:reason, stats:stats});
+  const mailto = "mailto:antoni@cfasinguerlin.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+
+  el.sendEmailBtn.onclick = () => { window.location.href = mailto; };
+  el.copyBtn.onclick = async () => {
+    try{
+      await navigator.clipboard.writeText("Assumpte: " + subject + "\n\n" + body);
+      alert("Text copiat.");
+    }catch(e){
+      alert("No s'ha pogut copiar automaticament. Copia el text manualment.");
+    }
+  };
+
+  window.onbeforeunload = null;
+}
+
+function escapeHtml(s){
+  return String(s)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#039;");
+}
+
+/* -------------------------
+   Events
+-------------------------- */
+el.timerCover.textContent = fmtTime(DURATION_SECONDS);
+el.timer.textContent = fmtTime(DURATION_SECONDS);
+
+el.startBtn.addEventListener("click", () => {
+  hideMsg(el.coverMsg);
+
+  const name = el.studentName.value.trim();
+  const email = normEmail(el.studentEmail.value);
+
+  if(name.length < 3){
+    showMsg(el.coverMsg, "Escriu el teu nom i cognoms (minim 3 caracters).", "bad");
+    return;
+  }
+  if(!isValidCfaEmail(email)){
+    showMsg(el.coverMsg, "Introdueix un correu valid acabat en @cfasinguerlin.com.", "bad");
+    return;
+  }
+  if(hasSubmitted(email)){
+    showMsg(el.coverMsg, "Aquest correu ja ha fet el test en aquest dispositiu/navegador.", "bad");
+    return;
+  }
+
+  // Barreja estable per dia + correu
+  const d = new Date();
+  const dayKey = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  const seed = hashStringToSeed(email + "|" + dayKey);
+
+  // Guardem index original per si algun dia vols registrar-ho
+  const withIndex = QUESTIONS_BASE.map((x,i) => {
+    return {t:x.t, q:x.q, o:x.o, c:x.c, orig:i};
+  });
+
+  questions = shuffleWithSeed(withIndex, seed);
+
+  // Reset
+  answers = new Array(30).fill(null);
+  currentIndex = 0;
+
+  // Canvi pantalla
+  el.statusPill.textContent = "En curs";
+  el.coverCard.classList.add("hidden");
+  el.quizCard.classList.remove("hidden");
+  el.studentLine.textContent = name + " - " + email;
+
+  renderQuestion();
+  startTimer();
+
+  window.onbeforeunload = (e) => {
+    if(el.resultCard.classList.contains("hidden")){
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  };
+});
+
+el.finishBtn.addEventListener("click", () => {
+  hideMsg(el.quizMsg);
+  const n = answeredCount();
+  if(n < questions.length){
+    showMsg(el.quizMsg, "Et falten " + (questions.length - n) + " preguntes per respondre.", "bad");
+    return;
+  }
+  finalize(false, "Finalitzat per l'alumne/a.");
+});
+</script>
+
+</body>
+</html>
